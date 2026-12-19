@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Te amo como en las películas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-velvet: #08060b;
+      --bg-wine: #260915;
+      --card-bg: rgba(20, 10, 16, 0.82);
+      --gold: #e8c382;
+      --rose: #d45d79;
+      --text: #f7efe8;
+      --text-soft: #d9c7bf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-velvet);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(86, 18, 44, 0.48) 0%, transparent 50%),
+        radial-gradient(circle at 82% 82%, rgba(43, 10, 23, 0.65) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, #12070d 0%, #08060b 100%);
+      z-index: 0;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 30;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(8, 6, 11, 0.85) 0%, transparent 100%);
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 40;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      transition: width 0.4s ease;
+    }
+
+    .counter {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      color: rgba(232, 195, 130, 0.8);
+      font-weight: 500;
+    }
+
+    .view-btn {
+      background: rgba(38, 9, 21, 0.75);
+      border: 1px solid rgba(232, 195, 130, 0.35);
+      color: var(--gold);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .view-btn:hover {
+      background: rgba(212, 93, 121, 0.28);
+      border-color: var(--gold);
+    }
+
+    /* Presentation Mode */
+    #presentation-view {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1.25rem 5.5rem;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+      align-items: center;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .stage.fading {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    @media (min-width: 768px) {
+      .stage {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 3rem;
+      }
+    }
+
+    .card-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1px solid rgba(232, 195, 130, 0.35);
+      background: #11080d;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.72),
+        0 0 38px rgba(212, 93, 121, 0.16);
+      cursor: zoom-in;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .card-frame:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.8),
+        0 0 46px rgba(232, 195, 130, 0.22);
+    }
+
+    .card-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 66vh;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .info-panel {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .info-panel {
+        text-align: left;
+        align-items: flex-start;
+      }
+    }
+
+    .movie-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.85rem, 4vw, 2.85rem);
+      line-height: 1.18;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .gold-line {
+      width: 56px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      margin-bottom: 1.15rem;
+    }
+
+    .card-caption {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+      line-height: 1.7;
+      color: var(--text-soft);
+      max-width: 440px;
+    }
+
+    .hint {
+      margin-top: 1.25rem;
+      font-size: 0.72rem;
+      color: rgba(217, 199, 191, 0.5);
+      letter-spacing: 0.06em;
+    }
+
+    /* Bottom Navigation */
+    .navbar {
+      position: fixed;
+      bottom: 1.1rem;
+      left: 0;
+      width: 100%;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 0 1rem;
+    }
+
+    .nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 195, 130, 0.32);
+      background: rgba(14, 8, 13, 0.78);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(43, 10, 23, 0.9);
+      border-color: var(--gold);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 65vw;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(232, 195, 130, 0.28);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 0;
+    }
+
+    .dot.active {
+      width: 22px;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+    }
+
+    /* Gallery Mode */
+    #gallery-view {
+      display: none;
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 5.25rem 1.25rem 3.5rem;
+    }
+
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+
+    .gallery-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .gallery-header p {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .gallery-item {
+      background: var(--card-bg);
+      border: 1px solid rgba(232, 195, 130, 0.25);
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-item-meta {
+      padding: 0.75rem 0.9rem;
+    }
+
+    .gallery-item-meta span {
+      display: block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+
+    .gallery-item-meta h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.98rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 3, 7, 0.92);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+    }
+
+    #lightbox.open {
+      display: flex;
+    }
+
+    #lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 1rem;
+      border: 1px solid rgba(232, 195, 130, 0.4);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <canvas id="starfield"></canvas>
+
+  <div class="progress-track">
+    <div id="progress-fill" class="progress-fill"></div>
+  </div>
+
+  <header class="topbar">
+    <span id="counter" class="counter">01 / 16</span>
+    <button id="toggle-view-btn" class="view-btn" type="button" onclick="toggleView()">Ver galería</button>
+  </header>
+
+  <main id="presentation-view">
+    <div id="stage" class="stage">
+      <div class="card-frame" onclick="openLightbox()">
+        <img id="card-img" src="" alt="" />
+      </div>
+      <div class="info-panel">
+        <span id="movie-tag" class="movie-tag"></span>
+        <h1 id="card-title" class="card-title"></h1>
+        <div class="gold-line"></div>
+        <p id="card-caption" class="card-caption"></p>
+        <span class="hint">Toca la tarjeta para ampliarla • Desliza para avanzar</span>
+      </div>
+    </div>
+  </main>
+
+  <section id="gallery-view">
+    <div class="gallery-header">
+      <h1>Te amo como en las películas</h1>
+      <p>Toca cualquier escena para abrirla en grande</p>
+    </div>
+    <div id="gallery-grid" class="gallery-grid"></div>
+  </section>
+
+  <nav id="navbar" class="navbar">
+    <button id="prev-btn" class="nav-btn" type="button" onclick="prevCard()" aria-label="Anterior">&#10094;</button>
+    <div id="dots" class="dots"></div>
+    <button id="next-btn" class="nav-btn" type="button" onclick="nextCard()" aria-label="Siguiente">&#10095;</button>
+  </nav>
+
+  <div id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    const CARDS = [
+  {
+    "img": "images/01_portada.jpg",
+    "movie": "Portada",
+    "title": "Te amo como en las películas",
+    "caption": "Una historia escrita con las escenas más bonitas"
+  },
+  {
+    "img": "images/02_shrek.jpg",
+    "movie": "Shrek",
+    "title": "De veritas, de veritas",
+    "caption": "Yo te amo... ¿de veras? De veritas, de veritas."
+  },
+  {
+    "img": "images/03_gato_con_botas.jpg",
+    "movie": "El Gato con Botas",
+    "title": "Una vida junto a ti",
+    "caption": "Una vida junto a ti es todo lo que puedo desear."
+  },
+  {
+    "img": "images/04_hotel_transylvania.jpg",
+    "movie": "Hotel Transylvania",
+    "title": "Eres mi click",
+    "caption": "Ese instante único en el que todo encaja."
+  },
+  {
+    "img": "images/05_princesa_y_sapo.jpg",
+    "movie": "La Princesa y el Sapo",
+    "title": "Mi sueño completo",
+    "caption": "Mi sueño no estaría completo si no estás en él."
+  },
+  {
+    "img": "images/06_elemental_1.jpg",
+    "movie": "Elemental",
+    "title": "Cuando te conocí",
+    "caption": "Yo me estaba ahogando cuando te conocí... pero esa luz..."
+  },
+  {
+    "img": "images/07_elemental_2.jpg",
+    "movie": "Elemental",
+    "title": "Lleno de vida",
+    "caption": "Esa luz dentro de ti ha hecho que me sienta lleno de vida, y todo lo que quiero ahora es estar cerca de ella... de ti."
+  },
+  {
+    "img": "images/08_simpsons_1.jpg",
+    "movie": "Los Simpson",
+    "title": "Te necesito",
+    "caption": "Para que me cuides, para que me aguantes y sobre todo para que me quieras, porque yo te quiero a ti."
+  },
+  {
+    "img": "images/09_simpsons_2.jpg",
+    "movie": "Los Simpson",
+    "title": "Más que nadie en este planeta",
+    "caption": "Yo te necesito más de lo que cualquier ser humano en este planeta puede necesitarte."
+  },
+  {
+    "img": "images/10_happy_feet.jpg",
+    "movie": "Happy Feet",
+    "title": "Eres mi mundo entero",
+    "caption": "Eres mi mundo entero, mi negra."
+  },
+  {
+    "img": "images/11_rio.jpg",
+    "movie": "Río",
+    "title": "Tus ojos son hermosos",
+    "caption": "No los míos, los míos no están mal, pero los tuyos... apuesto que puedes ver con ellos."
+  },
+  {
+    "img": "images/12_lluvia_hamburguesas.jpg",
+    "movie": "Lluvia de Hamburguesas",
+    "title": "Me gustas de gustar",
+    "caption": "No te puedo soltar... Tú me gustas, ¿ok? Me gustas de gustar."
+  },
+  {
+    "img": "images/13_up.jpg",
+    "movie": "Up",
+    "title": "Somos parte del club",
+    "caption": "Tú & yo somos parte del club."
+  },
+  {
+    "img": "images/14_gumball.jpg",
+    "movie": "El Increíble Mundo de Gumball",
+    "title": "Ya te quieren",
+    "caption": "Muchas personas ya te quieren..."
+  },
+  {
+    "img": "images/15_looney_tunes.jpg",
+    "movie": "Looney Tunes",
+    "title": "Amo todo lo que me das",
+    "caption": "Mereces algo tan sorprendente como tú... amo todo lo que tú me das."
+  },
+  {
+    "img": "images/16_cierre.jpg",
+    "movie": "Fin de la función",
+    "title": "Para ti, siempre",
+    "caption": "Gracias por ser mi película favorita."
+  }
+];
+    let current = 0;
+    let isGallery = false;
+
+    const stage = document.getElementById('stage');
+    const cardImg = document.getElementById('card-img');
+    const movieTag = document.getElementById('movie-tag');
+    const cardTitle = document.getElementById('card-title');
+    const cardCaption = document.getElementById('card-caption');
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progress-fill');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const dotsContainer = document.getElementById('dots');
+
+    function buildDots() {
+      dotsContainer.innerHTML = '';
+      CARDS.forEach((_, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dot' + (idx === current ? ' active' : '');
+        b.setAttribute('aria-label', 'Ir a tarjeta ' + (idx + 1));
+        b.onclick = () => goToCard(idx);
+        dotsContainer.appendChild(b);
+      });
+    }
+
+    function buildGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+      CARDS.forEach((c, idx) => {
+        const item = document.createElement('div');
+        item.className = 'gallery-item';
+        item.onclick = () => {
+          current = idx;
+          toggleView();
+          renderCard(false);
+        };
+        item.innerHTML = `
+          <img src="${c.img}" alt="${c.title}" loading="lazy" />
+          <div class="gallery-item-meta">
+            <span>${c.movie}</span>
+            <h3>${c.title}</h3>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function renderCard(animate = true) {
+      const apply = () => {
+        const c = CARDS[current];
+        cardImg.src = c.img;
+        cardImg.alt = c.title;
+        movieTag.textContent = c.movie;
+        cardTitle.textContent = c.title;
+        cardCaption.textContent = c.caption;
+
+        counter.textContent =
+          String(current + 1).padStart(2, '0') + ' / ' + String(CARDS.length).padStart(2, '0');
+        progressFill.style.width = (((current + 1) / CARDS.length) * 100) + '%';
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === CARDS.length - 1;
+
+        document.querySelectorAll('.dot').forEach((d, i) => {
+          d.classList.toggle('active', i === current);
+        });
+      };
+
+      if (!animate) {
+        apply();
+        return;
+      }
+      stage.classList.add('fading');
+      setTimeout(() => {
+        apply();
+        stage.classList.remove('fading');
+      }, 180);
+    }
+
+    function goToCard(idx) {
+      if (idx < 0 || idx >= CARDS.length) return;
+      current = idx;
+      renderCard(true);
+    }
+
+    function nextCard() {
+      if (current < CARDS.length - 1) goToCard(current + 1);
+    }
+
+    function prevCard() {
+      if (current > 0) goToCard(current - 1);
+    }
+
+    function toggleView() {
+      isGallery = !isGallery;
+      document.getElementById('presentation-view').style.display = isGallery ? 'none' : 'flex';
+      document.getElementById('navbar').style.display = isGallery ? 'none' : 'flex';
+      document.getElementById('gallery-view').style.display = isGallery ? 'block' : 'none';
+      document.getElementById('toggle-view-btn').textContent = isGallery ? 'Modo presentación' : 'Ver galería';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLightbox() {
+      document.getElementById('lightbox-img').src = CARDS[current].img;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('lightbox').classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox();
+        return;
+      }
+      if (isGallery) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextCard();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevCard();
+      }
+    });
+
+    let startX = 0, startY = 0;
+    document.addEventListener('touchstart', (e) => {
+      startX = e.changedTouches[0].screenX;
+      startY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (isGallery || document.getElementById('lightbox').classList.contains('open')) return;
+      const dx = e.changedTouches[0].screenX - startX;
+      const dy = e.changedTouches[0].screenY - startY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // Starfield
+    (function initStars() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(120, Math.floor((canvas.width * canvas.height) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.4 + 0.3,
+          a: Math.random() * 0.65 + 0.2,
+          s: Math.random() * 0.012 + 0.004,
+          p: Math.random() * Math.PI * 2,
+          gold: Math.random() > 0.65
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.p += s.s;
+          const alpha = s.a * (0.55 + 0.45 * Math.sin(s.p));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.gold ? `rgba(232, 195, 130, ${alpha})` : `rgba(255, 244, 240, ${alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    buildDots();
+    buildGallery();
+    renderCard(false);
+  </script>
+</body>
+</html>
